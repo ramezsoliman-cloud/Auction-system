@@ -66,4 +66,11 @@ poster               A1 poster (HTML source, PDF, PNG)
 ```
 
 ## Git workflow used by the team
+
+## UML diagrams for the project discussion
+
+- `UCD-00` shows the actors and use cases for the complete system.
+- `COM-01` and `OBJ-01` show object interactions and an example system state.
+- `AD-01` to `AD-06` show the workflows for registration, sign-in, profile management, browsing auctions, creating auctions, and editing or cancelling auctions.
+- `SSD-02` shows the interaction between the seller and SOAS when creating an auction.
 Branch per Jira issue (`feature/SOAS-18-place-bid`), commit messages start with the issue key (`SOAS-18 validate minimum increment`), pull request reviewed by another member, merge to `main` when `npm test` passes.
