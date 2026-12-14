@@ -181,3 +181,4 @@ def ball():
 
 os.makedirs(OUT, exist_ok=True)
 for f in (camera, watch, guitar, laptop, bike, book, vase, ball): f(); print('rendered', f.__name__)
+#this is the photos
