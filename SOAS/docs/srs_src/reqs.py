@@ -1,0 +1,120 @@
+# Functional / non-functional requirements (single source). FR: (id, text, priority, use cases, test case)
+FR = {
+ 'M1': ('Account & Profile Management', [
+  ('FR-ACC-01', 'The system shall let a guest register with full name, e-mail, password and account type (buyer or seller); the administrator role cannot be self-registered.', 'H', 'UC-01', 'TC-01'),
+  ('FR-ACC-02', 'The system shall validate registration data: non-empty name, valid and unique (case-insensitive) e-mail, password of 10-128 characters with a letter and a digit; failures show a message (HTTP 400/409).', 'H', 'UC-01', 'TC-01'),
+  ('FR-ACC-03', 'The system shall store passwords only as salted scrypt hashes.', 'H', 'UC-01', 'TC-01'),
+  ('FR-ACC-04', 'The system shall let a user sign in with e-mail and password, open a 24-hour session in an HttpOnly cookie and rotate the session token at every sign-in.', 'H', 'UC-02', 'TC-02'),
+  ('FR-ACC-05', 'The system shall answer an unknown e-mail and a wrong password with the same generic message (HTTP 401).', 'H', 'UC-02', 'TC-02'),
+  ('FR-ACC-06', 'The system shall lock an account for 15 minutes after 5 consecutive failed sign-ins (HTTP 423) and refuse sign-in for suspended accounts (HTTP 403).', 'H', 'UC-02', 'TC-03'),
+  ('FR-ACC-07', 'The system shall let a user sign out and revoke the session on the server.', 'H', 'UC-02', 'TC-02'),
+  ('FR-ACC-08', 'The system shall let a user edit name, phone (6-20 characters) and biography (500 characters).', 'M', 'UC-03', 'TC-04'),
+  ('FR-ACC-09', 'The system shall require the current password to change the password and shall sign out all other sessions afterwards.', 'H', 'UC-03', 'TC-04'),
+ ]),
+ 'M2': ('Seller Listing Management', [
+  ('FR-LST-01', 'The system shall allow only sellers to create auctions with title (120), description (2000), category, opening amount, optional reserve price, increment (default $1.00) and a UTC deadline between 1 minute and 30 days.', 'H', 'UC-06', 'TC-09'),
+  ('FR-LST-02', 'The system shall validate all listing fields (reserve not below opening, amounts positive with two decimals, existing category) and keep money as integer cents.', 'H', 'UC-06', 'TC-09'),
+  ('FR-LST-03', 'The system shall let the seller attach a photo, either by uploading a JPEG, PNG or WebP file of at most 2 MB (checked by file signature) or by an http(s) image link.', 'M', 'UC-06', 'TC-10'),
+  ('FR-LST-04', 'The system shall create every auction with status "open" and show it in the catalog immediately.', 'H', 'UC-06', 'TC-09'),
+  ('FR-LST-05', 'The system shall let only the owner of an open auction edit it: all descriptive fields while there are no bids, only the description once bids exist; price rules and deadline are never editable.', 'H', 'UC-07', 'TC-11'),
+  ('FR-LST-06', 'The system shall let the owner cancel an open auction only while it has no bids (HTTP 409 otherwise); cancelled auctions disappear from the catalog.', 'H', 'UC-07', 'TC-12'),
+  ('FR-LST-07', 'The system shall give each seller a dashboard of own auctions with status, bids, current price and deadline.', 'M', 'UC-07', 'TC-09'),
+ ]),
+ 'M3': ('Catalog, Search & Watchlist', [
+  ('FR-CAT-01', 'The system shall show open auctions as photo cards with category, status, current price, bid count and deadline to every visitor, 9 per page with a pager.', 'H', 'UC-04', 'TC-05'),
+  ('FR-CAT-02', 'The system shall search by keyword in title and description (case-insensitive), filter by category and status (open, closed, all) and sort by ending soon, newest, price and number of bids; cancelled auctions are never listed.', 'H', 'UC-04', 'TC-05'),
+  ('FR-CAT-03', 'The system shall show an empty-state message when nothing matches and expose JSON endpoints for search, auction state, health and unread notifications.', 'L', 'UC-04', 'TC-05'),
+  ('FR-CAT-04', 'The system shall show an auction detail page with photo, description, seller and rating, current bid, bid count, increment, a "reserve met" indicator (never the reserve amount), time left and bid history.', 'H', 'UC-04', 'TC-06'),
+  ('FR-CAT-05', 'The system shall show a live countdown and reload the page automatically when the price or status of the viewed auction changes (polling every 3 seconds).', 'M', 'UC-04', 'TC-06'),
+  ('FR-CAT-06', 'The system shall let a buyer add or remove an auction from a personal watchlist and list watched auctions.', 'M', 'UC-05', 'TC-07'),
+  ('FR-CAT-07', 'The system shall let a buyer or seller report a listing that is not their own, with a reason of 10-500 characters, once per listing.', 'M', 'UC-15', 'TC-08'),
+ ]),
+ 'M4': ('Bidding', [
+  ('FR-BID-01', 'The system shall allow only signed-in buyers to bid, never on their own auction, and only while the auction is open and before its deadline.', 'H', 'UC-08, UC-09', 'TC-13'),
+  ('FR-BID-02', 'The system shall require the first bid to be at least the opening amount and every later bid at least the highest bid plus the increment; the current leader cannot outbid themselves.', 'H', 'UC-08, UC-09', 'TC-14'),
+  ('FR-BID-03', 'The system shall reject malformed amounts (text, negative, more than two decimals, empty).', 'H', 'UC-08', 'TC-14'),
+  ('FR-BID-04', 'The system shall evaluate bid rules as an ordered list of interchangeable rule functions (Strategy pattern).', 'L', 'UC-09', 'TC-13'),
+  ('FR-BID-05', 'The system shall guarantee that when two buyers submit the same amount simultaneously exactly one bid is accepted.', 'H', 'UC-08', 'TC-15'),
+  ('FR-BID-06', 'The system shall extend the deadline by 2 minutes when a valid bid arrives with less than 2 minutes left, at most 10 times per auction.', 'M', 'UC-10', 'TC-16'),
+  ('FR-BID-07', 'The system shall give each buyer a "My bids" page with own highest bid, current highest bid and status (leading, outbid, won, lost).', 'M', 'UC-08', 'TC-21'),
+ ]),
+ 'M5': ('Auction Closing', [
+  ('FR-CLS-01', 'The system shall check for expired auctions every second and on every request and close each auction whose deadline has passed; closed auctions accept no bids.', 'H', 'UC-11', 'TC-17'),
+  ('FR-CLS-02', 'The system shall select the highest bidder as winner when there is no reserve or the highest bid reaches it, record winner and final price and create one order "pending payment".', 'H', 'UC-11', 'TC-17'),
+  ('FR-CLS-03', 'The system shall close without winner (reserve_met = false) when the highest bid is below the reserve, and without winner or order when there were no bids.', 'H', 'UC-11', 'TC-18'),
+  ('FR-CLS-04', 'The system shall make closing idempotent: repeated runs never create duplicate orders or notifications.', 'H', 'UC-11', 'TC-18'),
+  ('FR-CLS-05', 'The system shall expire orders still unpaid after 72 hours and notify buyer and seller.', 'M', 'UC-11', 'TC-24'),
+ ]),
+ 'M6': ('Notifications', [
+  ('FR-NTF-01', 'The system shall create in-app notifications through an event bus (Observer pattern) for: outbid, new bid, won, sold, ended, cancelled, payment received, shipped, completed, expired order, new review and report outcome.', 'H', 'UC-08, UC-11, UC-18', 'TC-19'),
+  ('FR-NTF-02', 'The system shall list a user\'s latest 100 notifications, newest first, with links, an unread badge refreshed every 15 seconds, and show them only to their recipient.', 'M', 'UC-18', 'TC-20'),
+  ('FR-NTF-03', 'The system shall let a user mark one or all notifications as read.', 'M', 'UC-18', 'TC-20'),
+ ]),
+ 'M7': ('Orders & Wallet', [
+  ('FR-ORD-01', 'The system shall let buyers and sellers add demo funds of $0.01-$5,000.00 per top-up; a balance can never become negative.', 'M', 'UC-12', 'TC-22'),
+  ('FR-ORD-02', 'The system shall let the winning buyer pay a pending order from the wallet; payment is atomic, refused with HTTP 402 when funds are insufficient and with 409 when the order is not pending.', 'H', 'UC-12', 'TC-22'),
+  ('FR-ORD-03', 'The system shall credit the seller the price minus a 5 % platform fee and record payment, sale, fee and top-up transactions (latest 50 shown on the wallet page).', 'H', 'UC-12', 'TC-22'),
+  ('FR-ORD-04', 'The system shall let only the seller mark a paid order as shipped and only the buyer confirm a shipped order, enforcing the sequence pending payment, paid, shipped, completed.', 'H', 'UC-13', 'TC-23'),
+  ('FR-ORD-05', 'The system shall show buyers their orders and sellers their sales with status, fees and the actions available.', 'M', 'UC-12, UC-13', 'TC-23'),
+ ]),
+ 'M8': ('Reviews', [
+  ('FR-REV-01', 'The system shall let the buyer of a completed order rate the seller from 1 to 5 with an optional comment (500 characters), once per order.', 'H', 'UC-14', 'TC-25'),
+  ('FR-REV-02', 'The system shall compute and display each seller\'s average rating and review count on listings and on the public seller page.', 'M', 'UC-04, UC-14', 'TC-25'),
+ ]),
+ 'M9': ('Administration & Moderation', [
+  ('FR-ADM-01', 'The system shall seed an administrator account and allow only administrators to open /admin pages (HTTP 403 for others, redirect for guests).', 'H', 'UC-16, UC-17, UC-19', 'TC-26'),
+  ('FR-ADM-02', 'The system shall show a dashboard with users, sellers, buyers, open/closed/cancelled auctions, bids, sales volume, platform fees, open reports and auctions per category.', 'M', 'UC-19', 'TC-26'),
+  ('FR-ADM-03', 'The system shall let an administrator search users and suspend or reactivate them; suspension revokes all sessions; administrators cannot be suspended.', 'H', 'UC-17', 'TC-27'),
+  ('FR-ADM-04', 'The system shall list reports by state and let an administrator dismiss a report or remove the listing; removal cancels the auction and notifies seller, bidders and reporter.', 'H', 'UC-16', 'TC-28'),
+  ('FR-ADM-05', 'The system shall let an administrator add and rename categories and reject duplicates.', 'M', 'UC-17', 'TC-29'),
+  ('FR-ADM-06', 'The system shall record sensitive actions (registration, lockout, password change, listing changes, top-up, payment, reports, moderation) in an audit log and show the latest 200 entries.', 'H', 'UC-19', 'TC-29'),
+ ]),
+ 'M0': ('General / User Interface', [
+  ('FR-SYS-01', 'The system shall provide a responsive Bootstrap 5 interface (360 px to desktop, hamburger menu on phones, no horizontal scrolling), role-specific navigation, flash messages and consistent error pages.', 'H', 'all', 'TC-31'),
+  ('FR-SYS-02', 'The system shall protect every state-changing request of a signed-in user with a per-session CSRF token and an Origin check, and HTML-escape all user text.', 'H', 'all', 'TC-30'),
+  ('FR-SYS-03', 'The system shall provide a seed script with demonstration data and read PORT and SOAS_DB from the environment.', 'L', 'all', 'TC-32'),
+ ]),
+}
+NFR = [
+ ('Performance Requirements', 'PERF', [
+  ('NFR-PERF-01', 'The catalog shall respond within 3 s (95th percentile) for 50 sequential requests with up to 1,000 auctions on a 4-core / 8 GB reference laptop.', 'TC-32'),
+  ('NFR-PERF-02', 'A bid shall be processed (validated, stored, notifications written) within 500 ms; auctions shall close within 2 s of the deadline.', 'TC-17'),
+  ('NFR-PERF-03', 'The system shall support 100 concurrent browsing users and 20 concurrent bidders on one instance; page polling shall not exceed once per 3 s (notification badge once per 15 s).', '-'),
+  ('NFR-PERF-04', 'Queries shall use indexes (auction status/deadline, bids by auction and amount, notifications by user); static files shall be cacheable.', '-'),
+ ]),
+ ('Safety Requirements', 'SAF', [
+  ('NFR-SAF-01', 'No real payments: all amounts are demo money and every page footer shall say so.', 'TC-31'),
+  ('NFR-SAF-02', 'Multi-step money operations shall run in one database transaction; wallet balances shall be protected by a CHECK(balance >= 0) constraint.', 'TC-22'),
+ ]),
+ ('Security Requirements', 'SEC', [
+  ('NFR-SEC-01', 'Passwords shall be hashed with scrypt and a unique 16-byte salt and compared in constant time; session ids shall be 256-bit random values in HttpOnly, SameSite=Lax cookies expiring after 24 h.', 'TC-01'),
+  ('NFR-SEC-02', 'All SQL shall be parameterised (sort order from a whitelist); all output shall be HTML-escaped; a Content-Security-Policy shall forbid inline scripts.', 'TC-30'),
+  ('NFR-SEC-03', 'CSRF shall be prevented with per-session tokens and an Origin check; responses shall carry nosniff and Referrer-Policy headers.', 'TC-30'),
+  ('NFR-SEC-04', 'Authorisation shall be enforced on the server for every route (role and ownership checks).', 'TC-26'),
+  ('NFR-SEC-05', 'Brute force shall be limited by account lockout and a per-IP limit of 60 requests/minute on /login and /register.', 'TC-03'),
+  ('NFR-SEC-06', 'Uploads shall be validated by file signature (JPEG/PNG/WebP), limited to 2 MB, stored under random names; request bodies shall be limited (32 KB forms, 3.2 MB uploads); errors shall not reveal internals.', 'TC-10'),
+ ]),
+ ('Reliability and Availability', 'REL', [
+  ('NFR-REL-01', 'The system shall target 99 % availability during demonstrations; data shall be kept in SQLite with write-ahead logging.', '-'),
+  ('NFR-REL-02', 'Bid placement and auction closing shall be transactional; after a restart all expired auctions shall be closed by the first tick or request; unhandled errors shall give a generic HTTP 500 page without stopping the server.', 'TC-17'),
+ ]),
+ ('Usability and Accessibility', 'USA', [
+  ('NFR-USA-01', 'A new user shall be able to register and place a first bid in under 3 minutes without help.', 'TC-31'),
+  ('NFR-USA-02', 'Every form field shall have a visible label and proper input type; the interface shall be keyboard and screen-reader friendly; status shall never rely on colour alone.', 'TC-31'),
+  ('NFR-USA-03', 'Messages shall be plain English and say what to do next; prices shall be shown in US dollars with two decimals and times in UTC.', 'TC-01'),
+ ]),
+ ('Compatibility and Portability', 'POR', [
+  ('NFR-POR-01', 'The system shall run on Windows, macOS and Linux with Node.js 22.13+ and start with `npm start`, without installing packages (Bootstrap is bundled).', 'TC-32'),
+  ('NFR-POR-02', 'The system shall work in current Chrome, Edge, Firefox and Safari on desktop and mobile.', 'TC-31'),
+ ]),
+ ('Maintainability and Data Integrity', 'MNT', [
+  ('NFR-MNT-01', 'The code shall follow MVC with a service layer and the Repository pattern; at least two design patterns (Observer, Strategy, Repository, Factory/DI) shall be used and documented.', 'TC-32'),
+  ('NFR-MNT-02', 'The project shall include at least 50 automated tests runnable with `npm test` in under 60 s; every requirement shall be traceable to use cases, tests and Jira issues.', 'TC-32'),
+  ('NFR-DAT-01', 'Money shall be stored as integer cents; integrity shall be enforced with foreign keys, CHECK and UNIQUE constraints (including UNIQUE(auction, amount) for bids).', 'TC-15'),
+ ]),
+]
+BR = [('BR-01', 'A seller cannot bid on their own auction.'), ('BR-02', 'First bid >= opening amount; later bids >= highest bid + increment.'),
+ ('BR-03', 'A bid in the last 2 minutes extends the deadline by 2 minutes (max 10 times).'), ('BR-04', 'The reserve price is hidden; below it the auction ends without a winner.'),
+ ('BR-05', 'A seller cannot cancel an auction that has bids; only an administrator can remove it.'), ('BR-06', 'A winner must pay within 72 hours or the order expires.'),
+ ('BR-07', 'The platform keeps 5 % of every paid order.'), ('BR-08', 'A buyer may review a seller once per completed order.'),
+ ('BR-09', 'A user is locked for 15 minutes after 5 failed sign-ins.'), ('BR-10', 'Administrators cannot be suspended and cannot bid or sell.')]

@@ -1,0 +1,22 @@
+:root { --soas-navy: #14213d; --soas-blue: #2459d6; --soas-gold: #f2a900; --soas-bg: #f4f6fb; }
+body { background: var(--soas-bg); color: #172541; }
+.soas-nav { background: linear-gradient(90deg, var(--soas-navy), #1d3770); }
+.soas-nav .nav-link { color: #dbe6ff; }
+.soas-nav .nav-link:hover, .soas-nav .nav-link.active { color: #fff; }
+.brand-mark { color: var(--soas-gold); }
+.soas-footer { background: var(--soas-navy); color: #c7d3ee; }
+.hero { background: linear-gradient(120deg, var(--soas-navy), var(--soas-blue)); color: #fff; }
+.card { border: 1px solid #dde4f0; border-radius: 1rem; }
+.auction-card { transition: transform .15s, box-shadow .15s; }
+.auction-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(20, 33, 61, .15) !important; }
+.auction-img { height: 200px; object-fit: cover; border-radius: 1rem 1rem 0 0; }
+.placeholder-img { display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #fff; background: linear-gradient(135deg, #5b7cc9, #8aa4e6); }
+.detail-img { max-height: 440px; width: 100%; object-fit: cover; }
+.price { font-size: 1.4rem; font-weight: 700; color: var(--soas-blue); }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+h1, h2 { letter-spacing: -.02em; }
+.form-card { max-width: 36rem; }
+.bid-panel { top: 1rem; }
+.stat-tile .fs-3 { color: var(--soas-navy); }
+table th { white-space: nowrap; }
+@media (max-width: 575.98px) { main.container { padding-left: .85rem; padding-right: .85rem; } .display-6 { font-size: 1.9rem; } }
