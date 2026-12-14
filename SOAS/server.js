@@ -120,6 +120,7 @@ export function createApp({ database = 'soas.sqlite', secure = false, config = {
       send(status, layout({ title: 'Error', body: errorPage(message, status), user, flash: { type: 'error', message } }));
     }
   });
+  // Check once per second for auctions that are ready to close.
   const timer = setInterval(() => { try { s.closing.finalize(); } catch (e) { console.error(e); } }, 1000).unref();
   server.on('close', () => { clearInterval(timer); container.close(); });
   return { server, container };
